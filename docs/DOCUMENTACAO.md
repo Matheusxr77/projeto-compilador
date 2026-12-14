@@ -163,7 +163,7 @@ Na raiz do projeto:
 python3 -m unittest discover -s testes -p 'teste_*.py' -v
 ```
 
-Os testes cobrem palavras reservadas, operadores, texto, booleanos, tabela de símbolos, ocorrências, erros léxicos e sintáticos, o programa completo de apresentação e as seções formatadas da saída. Também verificam que `--sem-tokens` oculta apenas a tabela de tokens.
+Os testes cobrem palavras reservadas, operadores, texto, booleanos, tabela de símbolos, ocorrências, erros léxicos e sintáticos, o programa completo de apresentação e as seções formatadas da saída. Também alteram cópias temporárias do exemplo válido para verificar que erros léxicos e sintáticos reportam a linha correspondente, e verificam que `--sem-tokens` oculta apenas a tabela de tokens.
 
 ## 13. Evolução Futura
 

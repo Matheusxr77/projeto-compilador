@@ -1,5 +1,6 @@
 import io
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -96,6 +97,34 @@ class TesteSintatico(unittest.TestCase):
         self.assertFalse(resultado)
         self.assertIn("Erro sintático", texto)
         self.assertIn("linha 4", texto)
+
+    def test_erros_em_exemplo_editado_informam_linha(self):
+        exemplo = (PASTA_TESTES / "exemplos_validos" / "apresentacao.l1").read_text(
+            encoding="utf-8"
+        )
+        casos = (
+            ("contador, limite: int;", "contador, limite: integer;", "Erro sintático", "linha 4"),
+            ("  contador := 0;", "  contador := @;", "Erro léxico", "linha 18"),
+        )
+
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "apresentacao_editada.l1"
+
+            for trecho_original, trecho_editado, tipo_erro, linha in casos:
+                with self.subTest(tipo_erro=tipo_erro):
+                    self.assertIn(trecho_original, exemplo)
+                    caminho.write_text(
+                        exemplo.replace(trecho_original, trecho_editado, 1),
+                        encoding="utf-8",
+                    )
+                    saida = io.StringIO()
+
+                    with redirect_stdout(saida):
+                        resultado = compilar(caminho)
+
+                    self.assertFalse(resultado)
+                    self.assertIn(tipo_erro, saida.getvalue())
+                    self.assertIn(linha, saida.getvalue())
 
     def test_cobertura_ampla_das_construcoes_da_gramatica(self):
         codigo = '''program completo;
